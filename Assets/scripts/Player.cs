@@ -91,8 +91,8 @@ public class Player : MonoBehaviour
         canDash = true;
 
     }
-    private void onDrawGizmosSelected()
-    {
+    private void OnDrawGizmosSelected(){
+    
         if (groundCheck != null)
         {
             Gizmos.color = Color.red;

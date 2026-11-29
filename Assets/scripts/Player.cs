@@ -27,6 +27,10 @@ public class Player : MonoBehaviour
     private bool canDash = true;
 
     private float originalGravityScale;
+    [Header("Health Settings")]
+
+    private float health = 100f
+    public float Health = 100f
 
 
     void Awake()
@@ -99,5 +103,18 @@ public class Player : MonoBehaviour
             Gizmos.DrawWireSphere(groundCheck.position, groundCheakRadius);
         }
     }
+
+    private void Takedamage(){
+        if (Health and health != 0){
+        
+            Health = Health - 20;
+            health = health - 20;
+            if (health < 0){
+                Health = 0;
+                health = 0;
+            }
+        }
+    }
 }
+
 

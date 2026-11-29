@@ -1,6 +1,7 @@
 using UnityEngine;
 
-public class BaseEnemy : MonoBehaviour
+[requireComponent(typeof(Rigidbody2D))]
+public abstract class BaseEnemy : MonoBehaviour
 {
 
     [SerializeField] private Transform Player;
@@ -34,7 +35,12 @@ public class BaseEnemy : MonoBehaviour
 
     protected Transform Player => player;
     protected Vector2 AttackOrigin => attackPoint != ? attackPoint.position : transform.position;
+    
+    protected LayerMask PlayerLayer => playerLayer
 
+    protected int Damage => damage
+
+    protected float AttackRange => attackRange
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Awake()
@@ -54,6 +60,41 @@ public class BaseEnemy : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        if (player == null) return;
+
+        bool canSeePlayer = CanSeePlayer
+
+        float distanceToPlyaer = Vector2.Distance(AttackOrigin, player.position);
+
+        isAttacking = canSeePlayer && distanceToPlyaer <= attackRange;
+
+        if (isAttacking && Time.time >= nextAttackTime) {
+            Attack();
+            nextAttackTime = Time.time + attackCooldown;
+        }
         
+
+    }
+
+    private void FixedUpdate(){
+        if (isAttacking) {
+            rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
+        } else {
+            Patrol();
+        }
+    }
+
+    private bool CanSeePlayer() {
+        Vector2 origin = eyePoint != null ? eyePoint.position : transform.position;
+        float distanceToPlayer = Vector2.Distance(origin, player.position);
+        
+        if (distanceToPlayer > detectionRange) {
+            return false;
+        }
+
+        RaycastHit2d RaycastHit2d = Physics2D.linecast(origin,player.position, visionBlockerMask)
+
+        return hit,colayder == null
     }
 }
+

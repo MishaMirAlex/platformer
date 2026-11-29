@@ -27,10 +27,12 @@ public class Player : MonoBehaviour
     private bool canDash = true;
 
     private float originalGravityScale;
+    
     [Header("Health Settings")]
 
     private float health = 100f
-    public float Health = 100f
+    public float Health => health
+    [SerializeField] private int maxHealth = 100
 
 
     void Awake()
@@ -104,17 +106,21 @@ public class Player : MonoBehaviour
         }
     }
 
-    private void Takedamage(){
-        if (Health and health != 0){
+    private void Takedamage(init amount = 20){
+        if (health == 0) return;
         
-            Health = Health - 20;
-            health = health - 20;
-            if (health < 0){
-                Health = 0;
+            health = health - amount;
+            if (health <= 0){
                 health = 0;
-            }
+                Die
         }
+        
+    }
+
+    private void Die(){
+        Debug.Log("Died")
     }
 }
+
 
 

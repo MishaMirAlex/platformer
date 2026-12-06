@@ -1,7 +1,7 @@
 using UnityEngine;
 using System.Collections;
 
-public class Player : MonoBehaviour
+public class Player : MonoBehaviour, IDamageable
 {   
     [Header("Movemment Settings")]
     [SerializeField] private float moveSpeed = 5f;
@@ -17,6 +17,8 @@ public class Player : MonoBehaviour
     [SerializeField] private float dashDuration = 0.2f;
     [SerializeField] private float dashCooldown = 1f;
 
+    [SerializeField] private int maxHealth = 100;
+
     private Rigidbody2D rb;
 
     private float horizontalInput;
@@ -30,13 +32,13 @@ public class Player : MonoBehaviour
     
     [Header("Health Settings")]
 
-    private float health = 100f
-    public float Health => health
-    [SerializeField] private int maxHealth = 100
+    private float currentHealth = 100f;
+    
 
 
     void Awake()
     {
+        currentHealth = maxHealth;
         rb = GetComponent<Rigidbody2D>();
         originalGravityScale = rb.gravityScale;
     }
@@ -106,19 +108,19 @@ public class Player : MonoBehaviour
         }
     }
 
-    private void Takedamage(init amount = 20){
-        if (health == 0) return;
+    public void TakeDamage(int damage){
+        if (currentHealth == 0) return;
         
-            health = health - amount;
-            if (health <= 0){
-                health = 0;
-                Die
+            currentHealth = currentHealth - damage;
+            if (currentHealth <= 0){
+                currentHealth = 0;
+                Die();
         }
         
     }
 
     private void Die(){
-        Debug.Log("Died")
+        Debug.Log("Died");
     }
 }
 

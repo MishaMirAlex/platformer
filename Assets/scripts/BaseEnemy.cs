@@ -1,11 +1,11 @@
 using UnityEngine;
 
-[requireComponent(typeof(Rigidbody2D))]
-public abstract class BaseEnemy : MonoBehaviour
+[RequireComponent(typeof(Rigidbody2D))]
+public abstract class BaseEnemy : MonoBehaviour, IDamageable
 {
 
-    [SerializeField] private Transform Player;
-    [SerializeField] private LayerMask PlayerLayer;
+    [SerializeField] private Transform player;
+    [SerializeField] private LayerMask playerLayer;
     [SerializeField] private LayerMask visionBlockerMask;
     [SerializeField] private Transform eyePoint;
     
@@ -17,13 +17,13 @@ public abstract class BaseEnemy : MonoBehaviour
     [SerializeField] private float detectionRange = 5f;
     [SerializeField] private float attackRange = 1f;
     [SerializeField] private float attackCooldown = 1f;
-    [SerializeField] private int damage = 10f;
-    [SerializeField] private transform attrackPoint;
+    [SerializeField] private int damage = 10;
+    [SerializeField] private Transform attackPoint;
 
 
     [SerializeField] private int maxHealth = 100;
 
-    private int current Health
+    private int currentHealth;
 
     private Rigidbody2D rb;
     private SpriteRenderer spriteRenderer;
@@ -34,35 +34,38 @@ public abstract class BaseEnemy : MonoBehaviour
     private float nextAttackTime;
 
     protected Transform Player => player;
-    protected Vector2 AttackOrigin => attackPoint != ? attackPoint.position : transform.position;
+    protected Vector2 AttackOrigin => attackPoint != null ? attackPoint.position : transform.position;
     
-    protected LayerMask PlayerLayer => playerLayer
+    protected LayerMask PlayerLayer => playerLayer;
 
-    protected int Damage => damage
+    protected int Damage => damage;
 
-    protected float AttackRange => attackRange
+    protected float AttackRange => attackRange;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Awake()
     {
-        rb = GetComponent<Rigidbody2D>()
+        rb = GetComponent<Rigidbody2D>();
         spriteRenderer = GetComponent<SpriteRenderer>();
 
         if (player == null)
         {
             player = GameObject.FindGameObjectWithTag("Player").transform;
         }
-    }
+        currentHealth = maxHealth;
+        currentPatrolTarget = patrolPoinnt1.position;
 
-    currentHealth = maxHealth;
-    currentPatrolTarget = patrolPoinnt1.position;
+    }
+    
+
+    
 
     // Update is called once per frame
     void Update()
     {
         if (player == null) return;
 
-        bool canSeePlayer = CanSeePlayer
+        bool canSeePlayer = CanSeePlayer();
 
         float distanceToPlyaer = Vector2.Distance(AttackOrigin, player.position);
 
@@ -92,9 +95,68 @@ public abstract class BaseEnemy : MonoBehaviour
             return false;
         }
 
-        RaycastHit2d RaycastHit2d = Physics2D.linecast(origin,player.position, visionBlockerMask)
+        RaycastHit2D hit = Physics2D.Linecast(origin,player.position, visionBlockerMask);
 
-        return hit,colayder == null
+        return hit.collider == null;
     }
+
+    private void Patrol()
+    {
+        if (patrolPoinnt1 == null || patrolPoinnt2 == null) return;
+
+        float direction = Mathf.Sign(currentPatrolTarget.x - transform.position.x);
+
+        if (Mathf.Abs(currentPatrolTarget.x - transform.position.x) <= arrivalDistance)
+        {
+            currentPatrolTarget =
+                currentPatrolTarget == patrolPoinnt1.position
+                ? patrolPoinnt2.position
+                : patrolPoinnt1.position;
+            direction = Mathf.Sign(currentPatrolTarget.x - transform.position.x);
+
+        }
+        rb.linearVelocity = new Vector2(direction * patrolSpeed, rb.linearVelocity.y);
+
+        if (spriteRenderer != null && direction != 0)
+        {
+            spriteRenderer.flipX = direction < 0;
+        }
+    }
+
+    protected abstract void Attack();
+
+    private void OnDrawGizmosSelected()     
+    {         
+        Vector3 origin = eyePoint != null             
+        ? eyePoint.position             
+        : transform.position;          
+        Gizmos.color = Color.yellow;         
+        Gizmos.DrawWireSphere(origin, detectionRange);           
+        Gizmos.color = Color.red;         
+        Gizmos.DrawWireSphere(AttackOrigin, attackRange);           
+        if (patrolPoinnt1 != null && patrolPoinnt2 != null)         
+        {             
+            Gizmos.color = Color.green;              
+            Gizmos.DrawLine(patrolPoinnt1.position,patrolPoinnt2.position);              
+            Gizmos.DrawSphere(patrolPoinnt1.position, 0.08f);             
+            Gizmos.DrawSphere(patrolPoinnt2.position, 0.08f);         
+        }     
+    }
+
+    public void TakeDamage(int damage){
+        if (currentHealth == 0) return;
+        
+            currentHealth = currentHealth - damage;
+            if (currentHealth <= 0){
+                currentHealth = 0;
+                Die();
+        }
+        
+    }
+
+    private void Die(){
+        Debug.Log("Enemy Died");
+        Destroy(gameObject);
+    }    
 }
 
